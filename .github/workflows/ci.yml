@@ -1,0 +1,58 @@
+name: CanineVision CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  rust-backend:
+    name: Rust Backend (Check & Test)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend-rust
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: backend-rust
+      - run: cargo check --all-targets
+      - run: cargo test
+
+  python-ml:
+    name: Python ML Service (Pytest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ml-service-python
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+      - name: Install CPU PyTorch & Dependencies
+        run: |
+          pip install --upgrade pip
+          pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install fastapi uvicorn python-multipart ultralytics pillow numpy pytest httpx
+      - name: Run ML Unit & API Tests
+        run: pytest -v
+
+  flutter-client:
+    name: Flutter Mobile/Desktop Client (Analyze)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile-flutter
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: "stable"
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test

@@ -1,0 +1,22 @@
+# Environment & Secrets
+.env
+*.env.local
+
+# Rust
+backend-rust/target/
+
+# Python
+ml-service-python/.venv/
+ml-service-python/__pycache__/
+ml-service-python/.pytest_cache/
+ml-service-python/weights/*.pt
+ml-service-python/weights/*.pth
+
+# Flutter / Dart
+mobile-flutter/.dart_tool/
+mobile-flutter/build/
+mobile-flutter/.flutter-plugins*
+mobile-flutter/.packages
+
+# Docker / OS
+.DS_Store
